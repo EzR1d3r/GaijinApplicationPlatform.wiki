@@ -258,7 +258,7 @@ To work with the GDN servers, you need the following programs:
 * `yupload.exe` -  uploading a build to GDN
 * `gaijin_updater.exe` - downloading a version from GDN to a local computer
 
-Download link:[ https://drive.google.com/drive/folders/1slXh_eX0Vg8S-YIfrav5RcIM11Hv5Cp2?usp=sharing](https://drive.google.com/drive/folders/1slXh_eX0Vg8S-YIfrav5RcIM11Hv5Cp2?usp=sharing) 
+Download tools from the releases page: [GaijinApplicationPlatform/releases](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/releases) 
 
 Now assume that all utilities are available on paths, although they may be located at any place and they may be called up by the full name of the file.
 
