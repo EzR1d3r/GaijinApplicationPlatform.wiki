@@ -1,10 +1,10 @@
 [Home](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Home)
-<details>
+<details open>
   <summary><b>Gaijin Application Platform</b></summary>
 
   * [Newcomer's Guide](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Platform-Newcomer's-Brief-Guide)
 </details>
-<details>
+<details open>
   <summary><b>Dev Portal</b></summary>
 
   * [Gui description](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Dev-portal-gui)  
