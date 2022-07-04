@@ -1,2 +1,473 @@
-# Player achievements
-In Progress
+# Players Achievements
+Most modern game use players achievements. The achievement can be simple - kill 10 zombies and more difficult - player level, player abilities, battle pass level, etc.In our services, player achievements are implemented as unlocks. [Player statistics](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Dev-portal-stats-format) are used to open unlock.  
+With our services, work with achievements is very flexible and opens up huge opportunities.
+
+This article describes the format of unlocks config, also provides examples of simple and difficult unlocks.  
+You can read about using unlocks in you game here: [Userstat Api](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Userstat-Api#userstat-api).  
+
+
+## Unlocks format
+To use and store unlock you need to add unlock description to [unlocks config](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Dev-portal-gui#unlocks-config-editing), and [deploy config](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Dev-portal-gui#deploy-configs) to the server.  
+**Unlock description format**:
+```js
+{
+  "name": "pistol_master",                     // required
+  "type": "NORMAL",                            // required
+  "table": "global",                           // required
+  "condition": "s.pistol_kills",               // required
+  "stages": [{"progress": 10}],                // required
+
+  "mode": "default",                           // optional
+  "hidden": false,                             // optional, default = false
+  "periodic": false,                           // optional, default = false
+  "startStageLoop" 0                           // optional, default = 0
+  "autoRewarding": false,                      // optional, default = false
+  "dynamicUnlock": false,                      // optional, default = false
+  "dynamicProgress": false,                    // optional, default = false
+  "dynamicRewards": false,                     // optional, default = false
+  "requirement": "",                           // optional
+  "meta": {},                                  // optional
+}
+```
+**Required** fields:  
+**name** (*string*) - name of the unlock, must be unique.  
+**type** (*string*) -  type of the unlock, possible values:
+- "NORMAL" - simple unlock. [example](#simple-unlocks)
+- "SESSIONAL" - unlock progress calculated using statistics of only one session. This type of unlock is opened only *once*. [example](#sessional-unlocks)  
+- "MULTISESSIONAL" - unlock work as SESSIONAL, but it can be opened *multiple* times. [example](#multi-sessional-unlocks)  
+
+**table** (*string*) - The name of the table for calculating the unlock condition. Currently, only the *global* table is available on the dev portal. In the future, the ability to add tables will be added. With the help of tables, it will be possible to implement game seasons.  
+**condition** (*string*) - a [quirrel](https://quirrel.io/doc/index.html) language expression using to calculate the unlock progress. The format is equivalent to [stats condition](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Dev-portal-stats-format#condition-format).  
+**stages** (*json array*) - array of unlock stages. Unlock must have at least one stage, but may have more stages. See [stage description format](#stages-format)  
+
+**Optional** fields:  
+**mode** - the name of the game mode for calculating the unlock condition. Currently, only the *default* mode is available on the dev portal. In the future, it will be possible to add different game modes, for example: solo - for a single game, multi - for a team game, premium mode for special groups of players, etc.  
+**hidden** (*bool*) - if = true, hide unlock for user. Hidden unlocks used like helper to implement some difficult mechanics. [examples](#hidden-unlocks)  
+**periodic** (*bool*) - if = true, the unlock stages are considered cyclic. [example](#periodic-unlocks)  
+**startStageLoop** (*int*) - the number of the stage at which the cycle will begin. Works only if periodic field value is true. [example](#progressivePlayerLevel)  
+**autoRewarding** - if = true, the rewards of the unlock stage will be received automatically, when the unlock stage is opened. [example](#auto-rewarding-unlocks) Otherwise you need to use userstat api for [reward unlock](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Userstat-Api#reward-unlock).  
+**dynamicUnlock** (*bool*) - if = true, the unlock progress and stage will be reduced when the result of condition is reduced. [example](#dynamic-unlocks)  
+**dynamicProgress** (*bool*) - if = true, only the unlock progress will be reduced when the result of condition is reduced, the unlock stage remains unchanged. [example](#dynamic-progress)  
+**dynamicRewards** (*bool*) - if = true, the unlock awards will be given at each opening of the unlock stage. Works only if dynamicUnlock is true. if the unlock stage was awarded, then reduced and then increased again, and we want to reward that stage again set flag to true. [example](#dynamic-rewards)  
+**requirement** (*string*) - the unlocks necessary for given unlock awards. If the player does not have the requirement unlocks, the rewards will not be given. [examples](#unlocks-with-requirement)  
+Requirement format: ```"unlock1 & unlock2"``` if player does not open unlock1 and unlock2, the rewards will not be given.  
+**meta** (*json object*) - field for custom game data. Can be used to received data on game client. The value must be a json object [example](#using-meta)  
+### Stages format
+Each stage have: 
+- progress (*int*) -if the condition value is equal to or greater than the progress value, the stage is considered open.  
+- rewards data - when a stage is open, the player can get stage rewards.
+```json
+"stages" :
+[
+  {
+    "progress" : 10
+  },
+  {
+    "progress" : 20
+    "updStats" : 
+    [
+      {
+        "mode" : "default",
+        "name" : "rating",
+        "value" : 3,
+        "type" : "ADD"
+      },
+      {
+        "mode" : "default",
+        "name" : "helper_stat",
+        "value" : 1,
+        "type" : "SET"
+      }
+    ]
+  },
+  {
+    "progress" : 30
+    "updStats" : 
+    [
+      {
+        "mode" : "default",
+        "name" : "penalty",
+        "value" : -2,
+        "type" : "ADD"
+      }
+    ]
+  }
+]
+```
+Unlock have 3 stages:  
+**Stage 1** will be opened when the progress is equal or greater than 10. Stage 1 does not contains rewards.  
+**Stage 2** will be opened when the progress is equal or greater than 20. Stage 2 rewards update two stats:  
+- increase the *rating* stat value by 3 for default mode. If Type "ADD" stat value calculate as ```stat_value += unlock_award_value```.  
+- set *helper_stat* value to 1 for default mode. Type "SET" sets the specified stat value.  
+
+**Stage 3** will be opened when the progress is equal or greater than 20. Stage 2 rewards update one stat:
+- decrease *penalty* value to 2 for default mode.
+
+## Unlocks examples
+### Simple unlocks
+A simple unlock can be used for some simple player achievements.
+**firstKill** - player achievements for the first kill. Unlock opened after first kill.
+```json
+{
+  "name" : "firstKill",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "condition" : "s.kills",
+  "stages" : [{"progress" : 1}]
+}
+```
+
+Also you can use simple unlocks as a helper for more complex unlocks to split some logic.
+### Hidden unlocks
+<a name="winLimitHelper">
+
+**winLimitHelper** -  Unlock opened after player win 10 battles. Unlock is hidden for user.  
+Can be used as helper, for example to block other unlock rewards. [See grenadeKiller example](#grenadeKiller)
+```json
+{
+  "name" : "winLimitHelper",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "hidden" : true,
+  "condition" : "s.wins",
+  "stages" : [{"progress" : 10}]
+}
+```
+<a name="premiumHelper">
+
+**premiumHelper** -  Unlock opened if player have premium stat. Unlock is hidden for user. Premium stat can increment and decrement, so use dynamicUnlock to open and close unlock when premium stat changed.  
+Can be used as helper, to block other unlocks rewards. [See premiumKiller example](#premiumKiller)
+```json
+{
+  "name" : "premiumHelper",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "hidden" : true,
+  "condition" : "s.premium",
+  "dynamicUnlock" : true,
+  "stages" : [{"progress" : 1}]
+}
+```
+
+### Periodic unlocks
+**simplePlayerLevel** - periodic unlocking with 1 cyclic step.  
+Stages will open cyclically when condition result >= stage*progress:  
+stage 1 - playerExp >= 10  
+stage 2 - playerExp >= 20  
+stage 3 - playerExp >= 30  
+...
+```js
+{
+  "name" : "simplePlayerLevel",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "periodic" : true,
+  "condition" : "s.playerExp",
+  "stages" : [{"progress" : 10}] //stage 1, 2, 3 ...
+}
+```
+<a name="progressivePlayerLevel">
+
+**progressivePlayerLevel** - periodic unlocking with 5 stages, the cycle starts with 4 stages.  
+Before stage 5, the stages open as with a simple unlock, when condition result >= stage progress  
+After stage 5, the stages will open cyclically when the result of the condition >= progress of the last stage + progress of the stage - progress of the previous stge:  
+stage 1 - playerExp >= 5  
+stage 2 - playerExp >= 15  
+stage 3 - playerExp >= 30  
+stage 4 - playerExp >= 50  
+stage 5 - playerExp >= 100  
+stage 6 - playerExp >= 120 last stage progress(stage 5 = 100) + stage progress(stage 4 = 50) - prev stage progress(stage 3 = 30) = 120  
+stage 7 - playerExp >= 300 last stage progress(stage 6 = 120) + stage progress(stage 5 = 100) - prev stage progress(stage 4 = 50) = 170  
+stage 8 - playerExp >= 300 last stage progress(stage 7 = 170) + stage progress(stage 4 = 50) - prev stage progress(stage 3 = 30) = 190  
+...
+```js
+{
+  "name" : "simplePlayerLevel",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "periodic" : true,
+  "startStageLoop" : 4,
+  "condition" : "s.playerExp",
+  "stages" : 
+  [
+    {"progress" : 5},    //stage 1
+    {"progress" : 15},   //stage 2
+    {"progress" : 30},   //stage 3
+    {"progress" : 50},   //stage 4, 6, 8 ...
+    {"progress" : 100}  //stage 5, 7, 9 ...
+  ]
+}
+```
+
+### Auto rewarding unlocks
+You can use the auto rewarding unlocks, it is necessary to reward the user covertly and immediately after opening the unlock stage.
+For example for some extra experience:
+**expForLoot** - immediately add extra experience point if player looted 100 items:
+```json
+{
+  "name" : "expForLoot",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "condition" : "s.lootedItems",
+  "autoRewarding" : true,
+  "stages" : 
+  [
+    {"progress" : 100}
+  ]
+}
+```
+
+### Sessional unlocks
+SESSIONL unlocks calculate condition result using statistics from one session. See [send session result](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Userstat-Api#send-session-stats)  
+Sessional unlocks can be opened only once.  
+**battleKiller** - kill 10 enemies in one battle. Increment sessionalUnlocksCount stat as rewards. Open only once  
+```json
+{
+  "name" : "battleKiller",
+  "type" : "SESSIONAL",
+  "table" : "global",
+  "mode" : "default",
+  "condition" : "s.kills",
+  "stages" :
+  [
+    {
+      "progress" : 10,
+      "updStats" :
+      [
+        {
+          "mode" : "default",
+          "name" : "sessionalUnlocksCount",
+          "value" : 1,
+          "type" : "ADD"
+        }
+      ]
+    }
+  ]
+}
+```
+
+### Multi sessional unlocks
+MULTISESSIONL unlocks works like sessional, but can be opened in each session  
+**battleBonus** - opens in each battle if player rating >= 5 and rewards 10 extra playerExp point.  
+```json
+{
+  "name" : "battleKiller",
+  "type" : "MULISESSIONAL",
+  "table" : "global",
+  "mode" : "default",
+  "condition" : "s.rating",
+  "stages" :
+  [
+    {
+      "progress" : 5,
+      "updStats" :
+      [
+        {
+          "mode" : "default",
+          "name" : "playerExp",
+          "value" : 10,
+          "type" : "ADD"
+        }
+      ]
+    }
+  ]
+}
+```
+
+### Dynamic unlocks
+The unlock progress and stage will be reduced when the result of condition is reduced, example:
+**karmaLevel** - unlock with 3 stage can be increase and reduced according to karma statistics.
+```json
+{
+  "name" : "karmaLevel",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "condition" : "s.karma",
+  "dynamicUnlock" : true,
+  "stages" :
+  [
+    {"progress" : 5},
+    {"progress" : 20},
+    {"progress" : 70}
+  ]
+}
+```
+if the karma stat increases to 5 - the karmaLevel stage = 1.  
+if the karma stat increase to 5 - karmaLevel stage = 1. If then the karma stat decreased, then karmaLevel stage also decreased and will be equal to 0.  
+Similarly with stage 2 and 3. Unlock progress and stage changed dynamically when changed condition value:  
+stage 0 - karma < 5  
+stage 1 - karma >= 5 and karma < 20  
+stage 2 - karma >= 20 and karma < 70  
+stage 3 - karma >= 70  
+
+### Dynamic progress
+The unlock progress will be reduced when the result of condition is reduced, but stage cant reduce, example:  
+**ratingLevel** - unlock with 5 stage. If unlock stage was open, it cant decrease.  
+```json
+{
+  "name" : "ratingLevel",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "condition" : "s.playerRating",
+  "dynamicProgress" : true,
+  "stages" :
+  [
+    {"progress" : 10},
+    {"progress" : 20},
+    {"progress" : 30}
+  ]
+}
+```
+When the progress decrease the unlock stage = the last opened unlock stage. Consider the following scenario:  
+Start scenario, when playerRating stat = 22, unlock stage will be = 2.  
+Then the playerRating stat decrease to 12, but the unlock stage stay = 2.  
+Then the playerRating stat increase to 25, but unlock stage stay = 2, because 25 >= 20 and 25 < 30  
+Only when playerRating increase to 30 or more, unlock stage change to 3. And stay 3 at all time.  
+Thus, dynamicProgress allows you to slow down the ratingLevel unlock pumping, but does not reset the already open unlock stages.
+
+### Dynamic rewards
+Works only with [dynamicUnlocks](#dynamic-unlocks). Allows the unlock to give out awards more than once, each time as the unlock stage was opened.
+**winSequence** - reward player by extra playerExp stat each time when player wins a sequence of 5 battles.
+```json
+{
+  "name" : "winSequence",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "condition" : "s.consecutiveWins",
+  "dynamicUnlock" : true,
+  "dynamicRewards" : true,
+  "stages" :
+  [
+    {
+      "progress" : 5,
+      "updStats" :
+      [
+        {
+          "mode" : "default",
+          "name" : "playerExp",
+          "value" : 10,
+          "type" : "ADD"
+        },
+        {
+          "mode" : "default",
+          "name" : "consecutiveWins",
+          "value" : 0,
+          "type" : "SET"
+        }
+      ]
+    }
+  ]
+}
+```
+Also when unlock rewarded consecutiveWins stat reset to 0. Its needed to start next sequence.  
+
+### Unlocks with requirement
+<a name="grenadeKiller">
+
+**grenadeKiller** -  Unlock opened after player kill enemies with a grenade 5 times. But the player cannot receive rewards until the [winLimitHelper](#winLimitHelper) is opened.
+```json
+{
+  "name" : "grenadeKiller",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "condition" : "s.grenadeKill",
+  "requirement" : "winLimitHelper"
+  "stages" : 
+  [
+    {
+      "progress" : 5,
+      "updStats" :
+      [
+        {
+          "mode" : "default",
+          "name" : "level",
+          "value" : 3,
+          "type" : "ADD"
+        }
+      ]
+    }
+  ]
+}
+```
+
+<a name="premiumKiller">
+
+**premiumKiller** -  Unlock opened after player kill 100 enemies. But the player cannot receive rewards until the [premiumHelper](#premiumHelper) is opened.
+```json
+{
+  "name" : "premiumKiller",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "condition" : "s.kill",
+  "requirement" : "premiumHelper"
+  "stages" :
+  [
+    {
+      "progress" : 100,
+      "updStats" :
+      [
+        {
+          "mode" : "default",
+          "name" : "premiumLevel",
+          "value" : 5,
+          "type" : "ADD"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Unlock may require 2 or more unlocks, for example:
+**premiumGrenadeKiller** - Unlock opened after player kill enemies with a grenade 20 times. But the player cannot receive rewards until the [winLimitHelper](#winLimitHelper) and [premiumHelper](#premiumHelper) is opened.
+```json
+{
+  "name" : "grenadeKiller",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "condition" : "s.grenadeKill",
+  "requirement" : "winLimitHelper & premiumHelper"
+  "stages" : 
+  [
+    {
+      "progress" : 20,
+      "updStats" :
+      [
+        {
+          "mode" : "default",
+          "name" : "premiumLevel",
+          "value" : 10,
+          "type" : "ADD"
+        }
+      ]
+    }
+  ]
+}
+```
+
+### Using meta
+You can use the meta field to pass some game-specific data to the client. For example the image file name to display unlock on the client:  
+```json
+{
+  "name" : "pistolKiller",
+  "type" : "NORMAL",
+  "table" : "global",
+  "mode" : "default",
+  "condition" : "s.pistolKills",
+  "stages" : [{"progress" : 10}],
+  "meta" : {"fileName": "/images/pistolKiller.png"}
+}
+```
+Meta field value must be *json object*.
