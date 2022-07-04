@@ -53,7 +53,7 @@ To use and store unlock you need to add unlock description to [unlocks config](h
 Requirement format: ```"unlock1 & unlock2"``` if player does not open unlock1 and unlock2, the rewards will not be given.  
 **meta** (*json object*) - field for custom game data. Can be used to received data on game client. The value must be a json object [example](#using-meta)  
 ### Stages format
-Each stage have: 
+Each stage have:  
 - progress (*int*) -if the condition value is equal to or greater than the progress value, the stage is considered open.  
 - rewards data - when a stage is open, the player can get stage rewards.
 ```json
@@ -64,7 +64,7 @@ Each stage have:
   },
   {
     "progress" : 20
-    "updStats" : 
+    "updStats" :
     [
       {
         "mode" : "default",
@@ -82,7 +82,7 @@ Each stage have:
   },
   {
     "progress" : 30
-    "updStats" : 
+    "updStats" :
     [
       {
         "mode" : "default",
@@ -155,9 +155,9 @@ Can be used as helper, to block other unlocks rewards. [See premiumKiller exampl
 ### Periodic unlocks
 **simplePlayerLevel** - periodic unlocking with 1 cyclic step.  
 Stages will open cyclically when condition result >= stage*progress:  
-stage 1 - playerExp >= 10  
-stage 2 - playerExp >= 20  
-stage 3 - playerExp >= 30  
+*stage 1* - playerExp >= 10  
+*stage 2* - playerExp >= 20  
+*stage 3* - playerExp >= 30  
 ...
 ```js
 {
@@ -175,14 +175,14 @@ stage 3 - playerExp >= 30
 **progressivePlayerLevel** - periodic unlocking with 5 stages, the cycle starts with 4 stages.  
 Before stage 5, the stages open as with a simple unlock, when condition result >= stage progress  
 After stage 5, the stages will open cyclically when the result of the condition >= progress of the last stage + progress of the stage - progress of the previous stge:  
-stage 1 - playerExp >= 5  
-stage 2 - playerExp >= 15  
-stage 3 - playerExp >= 30  
-stage 4 - playerExp >= 50  
-stage 5 - playerExp >= 100  
-stage 6 - playerExp >= 120 last stage progress(stage 5 = 100) + stage progress(stage 4 = 50) - prev stage progress(stage 3 = 30) = 120  
-stage 7 - playerExp >= 300 last stage progress(stage 6 = 120) + stage progress(stage 5 = 100) - prev stage progress(stage 4 = 50) = 170  
-stage 8 - playerExp >= 300 last stage progress(stage 7 = 170) + stage progress(stage 4 = 50) - prev stage progress(stage 3 = 30) = 190  
+*stage 1* - playerExp >= 5  
+*stage 2* - playerExp >= 15  
+*stage 3* - playerExp >= 30  
+*stage 4* - playerExp >= 50  
+*stage 5* - playerExp >= 100  
+*stage 6* - playerExp >= 120 last stage progress(stage 5 = 100) + stage progress(stage 4 = 50) - prev stage progress(stage 3 = 30) = 120  
+*stage 7* - playerExp >= 300 last stage progress(stage 6 = 120) + stage progress(stage 5 = 100) - prev stage progress(stage 4 = 50) = 170  
+*stage 8* - playerExp >= 300 last stage progress(stage 7 = 170) + stage progress(stage 4 = 50) - prev stage progress(stage 3 = 30) = 190  
 ...
 ```js
 {
@@ -193,7 +193,7 @@ stage 8 - playerExp >= 300 last stage progress(stage 7 = 170) + stage progress(s
   "periodic" : true,
   "startStageLoop" : 4,
   "condition" : "s.playerExp",
-  "stages" : 
+  "stages" :
   [
     {"progress" : 5},    //stage 1
     {"progress" : 15},   //stage 2
@@ -216,7 +216,7 @@ For example for some extra experience:
   "mode" : "default",
   "condition" : "s.lootedItems",
   "autoRewarding" : true,
-  "stages" : 
+  "stages" :
   [
     {"progress" : 100}
   ]
@@ -302,10 +302,10 @@ The unlock progress and stage will be reduced when the result of condition is re
 if the karma stat increases to 5 - the karmaLevel stage = 1.  
 if the karma stat increase to 5 - karmaLevel stage = 1. If then the karma stat decreased, then karmaLevel stage also decreased and will be equal to 0.  
 Similarly with stage 2 and 3. Unlock progress and stage changed dynamically when changed condition value:  
-stage 0 - karma < 5  
-stage 1 - karma >= 5 and karma < 20  
-stage 2 - karma >= 20 and karma < 70  
-stage 3 - karma >= 70  
+*stage 0* - karma < 5  
+*stage 1* - karma >= 5 and karma < 20  
+*stage 2* - karma >= 20 and karma < 70  
+*stage 3* - karma >= 70  
 
 ### Dynamic progress
 The unlock progress will be reduced when the result of condition is reduced, but stage cant reduce, example:  
@@ -382,7 +382,7 @@ Also when unlock rewarded consecutiveWins stat reset to 0. Its needed to start n
   "mode" : "default",
   "condition" : "s.grenadeKill",
   "requirement" : "winLimitHelper"
-  "stages" : 
+  "stages" :
   [
     {
       "progress" : 5,
@@ -439,7 +439,7 @@ Unlock may require 2 or more unlocks, for example:
   "mode" : "default",
   "condition" : "s.grenadeKill",
   "requirement" : "winLimitHelper & premiumHelper"
-  "stages" : 
+  "stages" :
   [
     {
       "progress" : 20,
