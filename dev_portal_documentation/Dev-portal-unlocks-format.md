@@ -7,7 +7,7 @@ You can read about using unlocks in your game here: [Userstat Api](https://githu
 
 
 ## Unlocks format
-To use and store an unlock you need to add it's description to [unlocks config](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Dev-portal-gui#unlocks-config-editing), and [deploy the config](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Dev-portal-gui#deploy-configs) to the server.  
+To use and store an unlock you need to add its description to [unlocks config](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Dev-portal-gui#unlocks-config-editing) and [deploy the config](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Dev-portal-gui#deploy-configs) to the server.  
 **Unlock description format**:
 ```js
 {
@@ -34,22 +34,22 @@ To use and store an unlock you need to add it's description to [unlocks config](
 **type** (*string*) -  type of the unlock, possible values:
 - "NORMAL" - simple unlock. [example](#simple-unlocks)
 - "SESSIONAL" - unlock progress is calculated using statistics of a single session. This type of unlock is opened only *once*. [example](#sessional-unlocks)  
-- "MULTISESSIONAL" - unlock work as SESSIONAL, but it can be opened *multiple* times. [example](#multi-sessional-unlocks)  
+- "MULTISESSIONAL" - unlock works as SESSIONAL but it can be opened *multiple* times. [example](#multi-sessional-unlocks)  
 
 **table** (*string*) - The name of the table for calculating the unlock condition. Currently, only the *global* table is available on the dev portal. In the future, the ability to add tables will be added. With the help of tables, it will be possible to implement complex logic, for example, game seasons.  
 **condition** (*string*) - a [quirrel](https://quirrel.io/doc/index.html) language expression used to calculate the unlock progress. The format is equivalent to [stats condition](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Dev-portal-stats-format#condition-format).  
-**stages** (*json array*) - array of unlock stages. Unlock must have at least one stage but may have more. See [stage description format](#stages-format)  
+**stages** (*json array*) - array of unlock stages. An unlock must have at least one stage but may have more. See [stage description format](#stages-format)  
 
 **Optional** fields:  
 **mode** - the name of the game mode for calculating the unlock condition. Currently only the *default* mode is available on the dev portal. In the future, it will be possible to add different game modes, for example: *solo* for a single game, *multi* for a team game, *premium* for special groups of players, etc.  
-**hidden** (*bool*) - if = true, hide unlock from user. Hidden unlocks used like helper to implement some difficult mechanics. [examples](#hidden-unlocks)  
+**hidden** (*bool*) - if = true, hide unlock from user. Hidden unlocks used like helper to implement some complex mechanics. [examples](#hidden-unlocks)  
 **periodic** (*bool*) - if = true, the unlock stages are considered cyclic. [example](#periodic-unlocks)  
 **startStageLoop** (*int*) - the number of the stage at which the cycle will begin. Works only if periodic field value is set to true. [example](#progressivePlayerLevel)  
 **autoRewarding** - if = true, the rewards of the unlock stage will be received automatically when the unlock stage is opened. [example](#auto-rewarding-unlocks) Otherwise you need to use userstat api to [reward unlock](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Userstat-Api#reward-unlock).  
 **dynamicUnlock** (*bool*) - if = true, the unlock progress and stage will be decreased when the result of condition expression decreases. [example](#dynamic-unlocks)  
 **dynamicProgress** (*bool*) - if = true, only the unlock progress will be decreased when the result of condition expression decreases, the unlock stage remains unchanged. [example](#dynamic-progress)  
-**dynamicRewards** (*bool*) - if = true, the unlock awards will be given at each opening of the unlock stage. Works only if dynamicUnlock is true. If the unlock stage was awarded, then decreased and then increased again, and we want to reward that stage again, set this flag to true. [example](#dynamic-rewards)  
-**requirement** (*string*) - the unlocks necessary for given unlock awards. If the player does not open the requirement unlocks, the rewards will not be given. [examples](#unlocks-with-requirement)  
+**dynamicRewards** (*bool*) - if = true, the unlock awards will be given at each opening of the unlock stage. Works only if dynamicUnlock is true. If the unlock stage was awarded, then decreased and then increased again, and that stage has to be rewarded again, set this flag to true. [example](#dynamic-rewards)  
+**requirement** (*string*) - the unlocks necessary for given unlock awards. If the player does not open the required unlocks, the rewards will not be given. [examples](#unlocks-with-requirement)  
 Requirement format: ```"unlock1 & unlock2"``` if player does not open unlock1 and unlock2, the rewards will not be given.  
 **meta** (*json object*) - field for custom game data. Can be used to pass arbitrary data to the game client. The value must be a json object [example](#using-meta)  
 ### Stages format
@@ -97,11 +97,11 @@ Each stage has:
 The unlock in the example above has 3 stages:  
 **Stage 1** will be opened when the progress is equal or greater than 10. Stage 1 does not contain rewards.  
 **Stage 2** will be opened when the progress is equal or greater than 20. Stage 2 updates two stats as a reward:  
-- increase the *rating* stat value by 3 for default mode. If type is "ADD" then the new stat value calculated as ```stat_value += unlock_award_value```.  
-- set *helper_stat* value to 1 for default mode. If type is "SET", sets the specified stat value directly.  
+- increase the *rating* stat value by 3 for *default* mode. If type is "ADD" then the new stat value calculated as ```stat_value += unlock_award_value```.  
+- set *helper_stat* value to 1 for *default* mode. If type is "SET", sets the specified stat value directly.  
 
 **Stage 3** will be opened when the progress is equal or greater than 20. Stage 3 updates one stat as a reward:
-- *penalty* value is decreased by 2 for default mode.
+- *penalty* value is decreased by 2 for *default* mode.
 
 ## Unlocks examples
 ### Simple unlocks
@@ -153,18 +153,18 @@ Can be used as a helper to block other unlocks rewards. [See premiumKiller examp
 ```
 
 ### Periodic unlocks
-The arbitrary stage is opened when condition expression value >= stage progress. The following shows how to calculate the progress of an arbitrary stage of a periodic unlock:  
-The progress of an arbitrary stage of a periodic unlock is equal to sum of difference of previous stages. We can split this sum to some parts:  
-- the sum of the difference in the progress of the stages before the start of the cycle is a constant value and is equal to the progress of the stage before the start of the cycle. Let's call it ```progressPrevCycleStartStage```  
-- the sum of full cycle progress difference is equal ```cycle_count*cycle_delta```.  
-  ```cycle_count = (stage - startStageLoop + 1)/ (last_stage - startStageLoop + 1)```, *stage* - the arbitrary stage number. *last_stage* - the number of the last stage specified in the unlock description. startStageLoop - value of *startStageLoop* field.  
+Each unlock stage is opened when condition expression value >= stage progress. The following shows how to calculate the progress of an arbitrary stage of a periodic unlock:  
+The progress of an arbitrary stage of a periodic unlock is equal to sum of progress difference of previous stages. We can split this sum to following parts:  
+- the progress of the stages previous the start of the cycle stage, let's call it: ```progressPrevCycleStartStage```  
+- the sum of full cycle progress difference is equal ```cycles_count*cycle_delta```.  
+  ```cycles_count = (stage - startStageLoop + 1)/ (last_stage - startStageLoop + 1)```, *stage* - the arbitrary stage number. *last_stage* - the number of the last stage specified in the unlock description. startStageLoop - value of *startStageLoop* field.  
   ```cycle_delta = lastStageProgress - progressPrevCycleStartStage``` *lastStageProgress* - the progress of the last stage specified in the unlock description
 - the progress of the unfinished cyclical stage: ```stageIdx_progress - progressPrevCycleStartStage```, *stageIdx_progress* - the stage progress from the unlock description, when stageIdx calculate as: ```stageIdx = (stage - startStageLoop + 1) mod (last_stage - startStageLoop + 1)```
 
-So, formula to calculate arbitrary stage progress:  
-```arbitraryStageProgress = progressPrevCycleStartStage + cycle_count*cycle_delta + stageIdx_progress - progressPrevCycleStartStage```  
+So, formula to calculate arbitrary stage progress is as follows:  
+```arbitraryStageProgress = progressPrevCycleStartStage + cycles_count*cycle_delta + stageIdx_progress - progressPrevCycleStartStage```  
 simplifier:  
-```arbitraryStageProgress = cycle_count*cycle_delta + stageIdx_progress```
+```arbitraryStageProgress = cycles_count*cycle_delta + stageIdx_progress```
 
 let's look at the examples:  
 **simplePlayerLevel** - periodic unlocking with 1 cyclic stage.  
@@ -182,9 +182,9 @@ let's look at the examples:
 ```cycle_delta = 10```  
 
 Stages will open repeatedly when condition result >= stage*progress:  
-*stage 1* - stageIdx = 1, cycle_count = 0. progress = 10  
-*stage 2* - stageIdx = 1, cycle_count = 1. progress = 20  
-*stage 3* - stageIdx = 1, cycle_count = 2. progress = 30  
+*stage 1* - stageIdx = 1, cycles_count = 0. progress = 10  
+*stage 2* - stageIdx = 1, cycles_count = 1. progress = 20  
+*stage 3* - stageIdx = 1, cycles_count = 2. progress = 30  
 ...  
 For this example, you can also use a simpler formula: ```arbitraryStageProgress = stage_num*progress```  
 
@@ -212,15 +212,15 @@ For this example, you can also use a simpler formula: ```arbitraryStageProgress 
 ```
 ```cycle_delta = stage_5_progress - stage_3_progress = 70```
 
-calculate arbitrary stage progress using formula: ```arbitraryStageProgress = cycle_count*70 + stageIdx_progress```  
-*stage 1* - stageIdx = 1, cycle_count = 0. progress = 5  
-*stage 2* - stageIdx = 2, cycle_count = 0. progress = 15  
-*stage 3* - stageIdx = 3, cycle_count = 0. progress = 30  
-*stage 4* - stageIdx = 4, cycle_count = 0. progress = 50  
-*stage 5* - stageIdx = 5, cycle_count = 0. progress = 100  
-*stage 6* - stageIdx = 4, cycle_count = 1. progress = 120  
-*stage 7* - stageIdx = 5, cycle_count = 1. progress = 170  
-*stage 8* - stageIdx = 4, cycle_count = 2. progress = 190  
+calculate arbitrary stage progress using formula: ```arbitraryStageProgress = cycles_count*70 + stageIdx_progress```  
+*stage 1* - stageIdx = 1, cycles_count = 0. progress = 5  
+*stage 2* - stageIdx = 2, cycles_count = 0. progress = 15  
+*stage 3* - stageIdx = 3, cycles_count = 0. progress = 30  
+*stage 4* - stageIdx = 4, cycles_count = 0. progress = 50  
+*stage 5* - stageIdx = 5, cycles_count = 0. progress = 100  
+*stage 6* - stageIdx = 4, cycles_count = 1. progress = 120  
+*stage 7* - stageIdx = 5, cycles_count = 1. progress = 170  
+*stage 8* - stageIdx = 4, cycles_count = 2. progress = 190  
 ...  
 
 ### Auto rewarding unlocks
@@ -312,7 +312,7 @@ MULTISESSIONAL unlocks work like sessional ones but can be opened in each sessio
 
 ### Dynamic unlocks
 The unlock progress and stage will be decreased when the result of condition expression is decreased, example:
-**karmaLevel** - unlock with 3 stage can be increased and decreased according to karma statistics.
+**karmaLevel** - unlock with 3 stages that can be increased and decreased according to karma statistics.
 ```json
 {
   "name" : "karmaLevel",
@@ -329,8 +329,8 @@ The unlock progress and stage will be decreased when the result of condition exp
   ]
 }
 ```
-If the karma stat increases to 5 than the karmaLevel stage = 1.  
-If then the karma stat decreased, then karmaLevel stage is also decreased and will be equal to 0.  
+If the karma stat increases to 5 then the karmaLevel stage = 1.  
+If then the karma stat decreases then karmaLevel stage is also decreased and will be equal to 0.  
 Similarly with stages 2 and 3. Unlock progress and stage change dynamically when the condition expression value is changed:  
 *stage 0* - karma < 5  
 *stage 1* - karma >= 5 and karma < 20  
@@ -338,7 +338,7 @@ Similarly with stages 2 and 3. Unlock progress and stage change dynamically when
 *stage 3* - karma >= 70  
 
 ### Dynamic progress
-The unlock progress will be decreased when the result of condition expression is decreased, but stage can't reduce, example:  
+The unlock progress will be decreased when the result of condition expression is decreased, but stage cannot decrease, example:  
 **ratingLevel** - unlock with 5 stage. Once unlock stage is opened, it can't decrease.  
 ```json
 {
@@ -360,10 +360,10 @@ When the progress decreases the unlock stage remains the same. Consider the foll
 In the beginning playerRating stat = 22, unlock stage will be = 2.  
 Then the playerRating stat decreases to 12, but the unlock stage stays = 2.  
 Then the playerRating stat increases to 25, but unlock stage remains = 2, because 25 >= 20 and 25 < 30  
-Only when playerRating is increased to 30 or more, unlock stage change to 3 and stays equal to 3 forever  
+Only when playerRating is increased to 30 or more, unlock stage changes to 3 and stays equal to 3 forever  
 
 ### Dynamic rewards
-Works only with [dynamicUnlocks](#dynamic-unlocks). Allows the unlock to give out awards more than once, each time as an unlock stage is opened.
+Works only with [dynamicUnlocks](#dynamic-unlocks). Allows the unlock to give out awards more than once, each time an unlock stage is opened.
 **winSequence** - reward player by extra playerExp stat each time when player wins a sequence of 5 battles.
 ```json
 {
@@ -397,12 +397,12 @@ Works only with [dynamicUnlocks](#dynamic-unlocks). Allows the unlock to give ou
   ]
 }
 ```
-Also when unlock is rewarded, consecutiveWins stat reset to 0. It's needed to start next sequence.  
+Also when unlock is rewarded, consecutiveWins stat resets to 0. It's needed to start next sequence.  
 
 ### Unlocks with requirement
 <a name="grenadeKiller">
 
-**grenadeKiller** - unlock is opened after player kill an enemies with a grenade 5 times. But the player cannot receive rewards until the [winLimitHelper](#winLimitHelper) is opened too.
+**grenadeKiller** - unlock is opened after player kills 5 enemies with a grenades. But the player cannot receive rewards until [winLimitHelper](#winLimitHelper) is opened too.
 ```json
 {
   "name" : "grenadeKiller",
@@ -431,7 +431,7 @@ Also when unlock is rewarded, consecutiveWins stat reset to 0. It's needed to st
 
 <a name="premiumKiller">
 
-**premiumKiller** - unlock is opened after player kills 100 enemies. But the player cannot receive rewards until the [premiumHelper](#premiumHelper) is opened too.
+**premiumKiller** - unlock is opened after player kills 100 enemies. But the player cannot receive rewards until [premiumHelper](#premiumHelper) is opened too.
 ```json
 {
   "name" : "premiumKiller",
@@ -459,7 +459,7 @@ Also when unlock is rewarded, consecutiveWins stat reset to 0. It's needed to st
 ```
 
 Unlock may require 2 or more other unlocks, for example:
-**premiumGrenadeKiller** - unlock is opened after player kill an enemies with a grenade 20 times. But the player cannot receive rewards until the [winLimitHelper](#winLimitHelper) and [premiumHelper](#premiumHelper) are opened too.
+**premiumGrenadeKiller** - unlock is opened after player kills 20 enemies with a grenades. But the player cannot receive rewards until [winLimitHelper](#winLimitHelper) and [premiumHelper](#premiumHelper) are opened too.
 ```json
 {
   "name" : "grenadeKiller",
