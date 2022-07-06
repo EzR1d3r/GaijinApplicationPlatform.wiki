@@ -154,9 +154,9 @@ Can be used as a helper to block other unlocks rewards. [See premiumKiller examp
 
 ### Periodic unlocks
 Each unlock stage is opened when condition expression value >= stage progress. The following shows how to calculate the progress of an arbitrary stage of a periodic unlock:  
-The progress of an arbitrary stage of a periodic unlock is equal to sum of progress difference of previous stages. We can split this sum to following parts:  
-- the progress of the stages previous the start of the cycle stage, let's call it: ```progressPrevCycleStartStage```  
-- the sum of full cycle progress difference is equal ```cycles_count*cycle_delta```.  
+The progress of an arbitrary stage of a periodic unlock is equal to sum of progress difference of previous stages. We can split this sum to the following parts:  
+- the progress of the stages preceding the start of the cycle stage, let's call it ```progressPrevCycleStartStage```  
+- the sum of full cycle progress difference is equal to ```cycles_count*cycle_delta```.  
   ```cycles_count = (stage - startStageLoop + 1)/ (last_stage - startStageLoop + 1)```, *stage* - the arbitrary stage number. *last_stage* - the number of the last stage specified in the unlock description. startStageLoop - value of *startStageLoop* field.  
   ```cycle_delta = lastStageProgress - progressPrevCycleStartStage``` *lastStageProgress* - the progress of the last stage specified in the unlock description
 - the progress of the unfinished cyclical stage: ```stageIdx_progress - progressPrevCycleStartStage```, *stageIdx_progress* - the stage progress from the unlock description, when stageIdx calculate as: ```stageIdx = (stage - startStageLoop + 1) mod (last_stage - startStageLoop + 1)```
@@ -402,7 +402,7 @@ Also when unlock is rewarded, consecutiveWins stat resets to 0. It's needed to s
 ### Unlocks with requirement
 <a name="grenadeKiller">
 
-**grenadeKiller** - unlock is opened after player kills 5 enemies with a grenades. But the player cannot receive rewards until [winLimitHelper](#winLimitHelper) is opened too.
+**grenadeKiller** - unlock is opened after player kills 5 enemies with grenades. But the player cannot receive rewards until [winLimitHelper](#winLimitHelper) is opened too.
 ```json
 {
   "name" : "grenadeKiller",
@@ -459,7 +459,7 @@ Also when unlock is rewarded, consecutiveWins stat resets to 0. It's needed to s
 ```
 
 Unlock may require 2 or more other unlocks, for example:
-**premiumGrenadeKiller** - unlock is opened after player kills 20 enemies with a grenades. But the player cannot receive rewards until [winLimitHelper](#winLimitHelper) and [premiumHelper](#premiumHelper) are opened too.
+**premiumGrenadeKiller** - unlock is opened after player kills 20 enemies with grenades. But the player cannot receive rewards until [winLimitHelper](#winLimitHelper) and [premiumHelper](#premiumHelper) are opened too.
 ```json
 {
   "name" : "grenadeKiller",
