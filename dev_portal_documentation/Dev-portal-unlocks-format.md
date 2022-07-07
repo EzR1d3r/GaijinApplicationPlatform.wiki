@@ -25,6 +25,7 @@ To use and store an unlock you need to add its description to [unlocks config](h
   "dynamicUnlock": false,                      // optional, default = false
   "dynamicProgress": false,                    // optional, default = false
   "dynamicRewards": false,                     // optional, default = false
+  "showForAll": false,                         // optional, default = false
   "requirement": "",                           // optional
   "meta": {},                                  // optional
 }
@@ -33,25 +34,26 @@ To use and store an unlock you need to add its description to [unlocks config](h
 **name** (*string*) - name of the unlock, must be unique.  
 **type** (*string*) -  type of the unlock, possible values:
 - "NORMAL" - simple unlock. [example](#simple-unlocks)
-- "SESSIONAL" - unlock progress is calculated using statistics of a single session. This type of unlock is opened only *once*. [example](#sessional-unlocks)  
-- "MULTISESSIONAL" - unlock works as SESSIONAL but it can be opened *multiple* times. [example](#multi-sessional-unlocks)  
+- "SESSIONAL" - unlock progress is calculated using statistics of a single session. This type of unlock is opened only *once*. [example](#sessional-unlocks).  
+- "MULTISESSIONAL" - unlock works as SESSIONAL but it can be opened *multiple* times. [example](#multi-sessional-unlocks).  
 
 **table** (*string*) - The name of the table for calculating the unlock condition. Currently, only the *global* table is available on the dev portal. In the future, the ability to add tables will be added. With the help of tables, it will be possible to implement complex logic, for example, game seasons.  
 **condition** (*string*) - a [quirrel](https://quirrel.io/doc/index.html) language expression used to calculate the unlock progress. The format is equivalent to [stats condition](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Dev-portal-stats-format#condition-format).  
-**stages** (*json array*) - array of unlock stages. An unlock must have at least one stage but may have more. See [stage description format](#stages-format)  
+**stages** (*json array*) - array of unlock stages. An unlock must have at least one stage but may have more. See [stage description format](#stages-format).  
 
 **Optional** fields:  
 **mode** - the name of the game mode for calculating the unlock condition. Currently only the *default* mode is available on the dev portal. In the future, it will be possible to add different game modes, for example: *solo* for a single game, *multi* for a team game, *premium* for special groups of players, etc.  
-**hidden** (*bool*) - if = true, hide unlock from user. Hidden unlocks used like helper to implement some complex mechanics. [examples](#hidden-unlocks)  
-**periodic** (*bool*) - if = true, the unlock stages are considered cyclic. [example](#periodic-unlocks)  
-**startStageLoop** (*int*) - the number of the stage at which the cycle will begin. Works only if periodic field value is set to true. [example](#progressivePlayerLevel)  
+**hidden** (*bool*) - if = true, hide unlock from user. Hidden unlocks used like helper to implement some complex mechanics. [examples](#hidden-unlocks).  
+**periodic** (*bool*) - if = true, the unlock stages are considered cyclic. [example](#periodic-unlocks).  
+**startStageLoop** (*int*) - the number of the stage at which the cycle will begin. Works only if periodic field value is set to true. [example](#progressivePlayerLevel).  
 **autoRewarding** - if = true, the rewards of the unlock stage will be received automatically when the unlock stage is opened. [example](#auto-rewarding-unlocks) Otherwise you need to use userstat api to [reward unlock](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Userstat-Api#reward-unlock).  
-**dynamicUnlock** (*bool*) - if = true, the unlock progress and stage will be decreased when the result of condition expression decreases. [example](#dynamic-unlocks)  
-**dynamicProgress** (*bool*) - if = true, only the unlock progress will be decreased when the result of condition expression decreases, the unlock stage remains unchanged. [example](#dynamic-progress)  
-**dynamicRewards** (*bool*) - if = true, the unlock awards will be given at each opening of the unlock stage. Works only if dynamicUnlock is true. If the unlock stage was awarded, then decreased and then increased again, and that stage has to be rewarded again, set this flag to true. [example](#dynamic-rewards)  
+**dynamicUnlock** (*bool*) - if = true, the unlock progress and stage will be decreased when the result of condition expression decreases. [example](#dynamic-unlocks).  
+**dynamicProgress** (*bool*) - if = true, only the unlock progress will be decreased when the result of condition expression decreases, the unlock stage remains unchanged. [example](#dynamic-progress).  
+**dynamicRewards** (*bool*) - if = true, the unlock awards will be given at each opening of the unlock stage. Works only if dynamicUnlock is true. If the unlock stage was awarded, then decreased and then increased again, and that stage has to be rewarded again, set this flag to true. [example](#dynamic-rewards).  
+**showForAll** (*bool*) - determines whether the unlock should be visible to another user. To request another user unlocks use [AnoGetUnlocks action](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Userstat-Api#get-another-user-unlocks).  
 **requirement** (*string*) - the unlocks necessary for given unlock awards. If the player does not open the required unlocks, the rewards will not be given. [examples](#unlocks-with-requirement)  
 Requirement format: ```"unlock1 & unlock2"``` if player does not open unlock1 and unlock2, the rewards will not be given.  
-**meta** (*json object*) - field for custom game data. Can be used to pass arbitrary data to the game client. The value must be a json object [example](#using-meta)  
+**meta** (*json object*) - field for custom game data. Can be used to pass arbitrary data to the game client. The value must be a json object. [example](#using-meta).  
 ### Stages format
 Each stage has:  
 - progress (*int*) - if the condition expression result is equal to or greater than the progress value, the stage is considered open.  
