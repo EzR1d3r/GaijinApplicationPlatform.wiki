@@ -1,6 +1,6 @@
 [Home](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Home)
 <details open>
-  <summary><b>Gaijin Application Platform</b></summary>
+  <summary><b>Gaijin Application Platform (test)</b></summary>
 
   * [Newcomer's Guide](https://github.com/GaijinEntertainment/GaijinApplicationPlatform/wiki/Platform-Newcomer's-Brief-Guide)
 </details>
